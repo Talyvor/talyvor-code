@@ -20,11 +20,13 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: "20"
+          node-version: "22"
       # `npm ci`, not `npm install`: it installs exactly what package-lock.json records and fails
       # if the lockfile and package.json disagree, so CI builds what was reviewed. vsce is in the
-      # lockfile too (pinned 3.9.2) — `npx @vscode/vsce` fetched whatever `latest` was that day,
-      # and on 3 Oct `latest` became 4.0.0, which needs Node 22 while this job runs Node 20.
+      # lockfile too (pinned 4.1.1) — `npx @vscode/vsce` fetched whatever `latest` was that day,
+      # and on 3 Oct `latest` became 4.0.0, which needs Node 22 while this job ran Node 20.
+      # vsce 4 is the first line without cheerio, whose domutils 3 has no patched release
+      # (Dependabot #19), so this job and publish-extension.yaml run Node 22.
       - run: cd extension && npm ci
       - run: cd extension && npm run compile
       - run: cd extension && npx tsc --noEmit
